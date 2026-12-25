@@ -1,0 +1,31 @@
+name: Keep Render service awake
+
+on:
+  schedule:
+    # GitHub Actions cron uses UTC and can be delayed by a few minutes.
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ravn-keepalive
+  cancel-in-progress: false
+
+jobs:
+  ping:
+    name: Ping /health
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: HTTP ping
+        shell: bash
+        run: |
+          URL="${{ vars.RAVN_HEALTHCHECK_URL || 'https://ravn-official-bot.onrender.com' }}"
+          echo "Pinging ${URL}/health"
+          curl --fail --silent --show-error --location \
+            --max-time 90 \
+            --retry 3 --retry-delay 10 --retry-all-errors \
+            "${URL}/health"
+          echo
