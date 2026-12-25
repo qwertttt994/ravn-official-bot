@@ -22,6 +22,7 @@ logging.basicConfig(
     format="%(asctime)s | %(levelname)s | %(name)s | %(message)s",
 )
 logging.getLogger("discord").setLevel(logging.WARNING)
+logging.getLogger("discord.client").setLevel(logging.ERROR)
 logging.getLogger("discord.http").setLevel(logging.WARNING)
 logging.getLogger("discord.ext.commands.bot").setLevel(logging.ERROR)
 log = logging.getLogger("ravn-bot")
@@ -237,6 +238,13 @@ async def has_appeals_permission(interaction: discord.Interaction) -> bool:
     appeals_guild = bot.get_guild(APPEALS_GUILD_ID)
     if appeals_guild is not None:
         member = appeals_guild.get_member(user.id)
+        if member is None:
+            # Members intent is intentionally disabled; fall back to a REST lookup
+            # so staff can still run the command in uncached guilds.
+            try:
+                member = await appeals_guild.fetch_member(user.id)
+            except (discord.NotFound, discord.HTTPException):
+                member = None
         if member is not None:
             if member.id == appeals_guild.owner_id:
                 return True
