@@ -1,0 +1,39 @@
+services:
+  - type: web
+    name: ravn-official-bot
+    runtime: python
+    plan: free
+    region: frankfurt
+    buildCommand: pip install -r requirements.txt
+    startCommand: python app.py
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.10"
+      # Add the real token in Render Dashboard > Environment.
+      # Never commit a real token to this repository.
+      - key: DISCORD_TOKEN
+        sync: false
+      - key: MAIN_GUILD_ID
+        value: "1585429173500121174"
+      - key: APPEALS_GUILD_ID
+        value: "1586018653420134474"
+      - key: SUBMIT_APPEAL_CHANNEL_ID
+        value: "1586018993490362378"
+      - key: APPROVED_CHANNEL_ID
+        value: "1586018654536073218"
+      - key: DENIED_CHANNEL_ID
+        value: "1586019004563333235"
+      - key: APPEALS_STAFF_ROLE_ID
+        value: "1586019074297561118"
+      - key: APPEALS_MANAGER_ROLE_ID
+        value: "1586019055184248952"
+      - key: UNBAN_ON_APPROVE
+        value: "true"
+      - key: SELF_PING_ENABLED
+        value: "true"
+      - key: SELF_PING_INTERVAL_SECONDS
+        value: "300"
+      - key: LOG_LEVEL
+        value: "INFO"
