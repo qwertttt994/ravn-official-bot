@@ -361,7 +361,7 @@ async def process_appeal(
     log_channel = appeals_guild.get_channel(log_channel_id)
     if not isinstance(log_channel, discord.TextChannel):
         await interaction.followup.send(
-            f"❌ Karar kayıt kanalı bulunamadı (`{log_channel_id}`). Kanal silinmiş veya ID değişmiş olabilir.",
+            f"❌ Karar kayıt kanalına erişilemiyor (`{log_channel_id}`). Kanal silinmiş olabilir veya botun bu özel kanalda **Kanalları Görüntüle** ve **Mesaj Gönder** izni yok.",
             ephemeral=True,
         )
         return
@@ -519,9 +519,12 @@ def register_commands(client: RavnBot) -> None:
             ):
                 channel = appeals_guild.get_channel(channel_id)
                 if channel is None:
-                    missing.append(label)
+                    missing.append(f"{label} (`{channel_id}`)")
             if missing:
-                appeals_status = f"⚠️ Eksik kanal(lar): {', '.join(missing)}"
+                appeals_status = (
+                    f"⚠️ Botun erişemediği/eksik kanal(lar): {', '.join(missing)}. "
+                    "Özel kanallarda bot rolüne **Kanalları Görüntüle** ve **Mesaj Gönder** izni verin."
+                )
             else:
                 appeals_status = "🟢 Kanallar hazır"
         embed.add_field(name="Ban Appeals", value=appeals_status, inline=False)
